@@ -8,6 +8,28 @@ function isAIMode(url?: string): boolean {
   }
 }
 
+async function safeUpdateMenu(visible: boolean) {
+  try {
+    await chrome.contextMenus.update('copyFullConversation', { visible });
+  } catch (error) {
+    // If update fails, it means the menu item doesn't exist.
+    // This can happen during development or due to race conditions.
+    // We attempt to create it here as a fallback.
+    chrome.contextMenus.create({
+      id: 'copyFullConversation',
+      title: 'Copy Full Conversation',
+      contexts: ['page'],
+      documentUrlPatterns: ['https://www.google.com/*'],
+      visible: visible
+    }, () => {
+      // Ignore "already exists" error in callback
+      if (chrome.runtime.lastError) {
+        console.debug('Context menu creation fallback status:', chrome.runtime.lastError.message);
+      }
+    });
+  }
+}
+
 function updatePluginState(tabId: number, url?: string) {
   const active = isAIMode(url);
   
@@ -22,7 +44,7 @@ function updatePluginState(tabId: number, url?: string) {
         "128": "icons/icon128.png"
       }
     });
-    chrome.contextMenus.update('copyFullConversation', { visible: true });
+    safeUpdateMenu(true);
   } else {
     chrome.action.disable(tabId);
     chrome.action.setIcon({
@@ -34,7 +56,7 @@ function updatePluginState(tabId: number, url?: string) {
         "128": "icons/icon128-gray.png"
       }
     });
-    chrome.contextMenus.update('copyFullConversation', { visible: false });
+    safeUpdateMenu(false);
   }
 }
 
@@ -48,6 +70,21 @@ chrome.runtime.onInstalled.addListener(() => {
   });
   
   chrome.action.disable();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  chrome.contextMenus.create({
+    id: 'copyFullConversation',
+    title: 'Copy Full Conversation',
+    contexts: ['page'],
+    documentUrlPatterns: ['https://www.google.com/*'],
+    visible: false
+  }, () => {
+    // Ignore error if it already exists
+    if (chrome.runtime.lastError) {
+      console.debug('Context menu existence check on startup:', chrome.runtime.lastError.message);
+    }
+  });
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
