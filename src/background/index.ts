@@ -19,7 +19,7 @@ async function safeUpdateMenu(visible: boolean) {
       id: 'copyFullConversation',
       title: 'Copy Full Conversation',
       contexts: ['page'],
-      documentUrlPatterns: ['https://www.google.com/*'],
+      documentUrlPatterns: ['https://www.google.com/*', 'https://www.google.*/*', 'https://www.google.com.*/*', 'https://www.google.co.*/*'],
       visible: visible
     }, () => {
       // Ignore "already exists" error in callback
@@ -65,7 +65,7 @@ chrome.runtime.onInstalled.addListener(() => {
     id: 'copyFullConversation',
     title: 'Copy Full Conversation',
     contexts: ['page'],
-    documentUrlPatterns: ['https://www.google.com/*'],
+    documentUrlPatterns: ['https://www.google.com/*', 'https://www.google.*/*', 'https://www.google.com.*/*', 'https://www.google.co.*/*'],
     visible: false
   });
   
@@ -77,7 +77,7 @@ chrome.runtime.onStartup.addListener(() => {
     id: 'copyFullConversation',
     title: 'Copy Full Conversation',
     contexts: ['page'],
-    documentUrlPatterns: ['https://www.google.com/*'],
+    documentUrlPatterns: ['https://www.google.com/*', 'https://www.google.*/*', 'https://www.google.com.*/*', 'https://www.google.co.*/*'],
     visible: false
   }, () => {
     // Ignore error if it already exists

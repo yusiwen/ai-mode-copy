@@ -10,12 +10,18 @@
             "contextMenus"
       ],
       "host_permissions": [
-            "https://www.google.com/*"
+            "https://www.google.com/*",
+            "https://www.google.*/*",
+            "https://www.google.com.*/*",
+            "https://www.google.co.*/*"
       ],
       "content_scripts": [
             {
                   "matches": [
-                        "https://www.google.com/*"
+                        "https://www.google.com/*",
+                        "https://www.google.*/*",
+                        "https://www.google.com.*/*",
+                        "https://www.google.co.*/*"
                   ],
                   "js": [
                         "content.js"
